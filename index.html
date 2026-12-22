@@ -591,9 +591,22 @@ svg{display:block;flex-shrink:0}
 .member .agreement{margin-top:0}
 .member .agreement button{height:45px}
 .checkout .order .line{margin-top:11px}
-.profile-row{display:grid;grid-template-columns:21% 26% 1fr;gap:9px}
+.profile-row{display:grid;grid-template-columns:21% 26% minmax(0,1fr);gap:9px}
 .profile-row label{min-width:0}
-.profile-row select,.profile-row input{padding:0 6px;margin-top:7px;width:100%;min-width:0;height:44px;background:#f5f6f8;border:0;border-radius:9px;font:inherit;color:var(--ink);font-size:14px;font-weight:400}
+.profile-row select,.profile-fixed,.date-control{padding:0 6px;margin-top:7px;width:100%;min-width:0;height:44px;background:#f5f6f8;border:0;border-radius:9px;font:inherit;color:var(--ink);font-size:14px;font-weight:400}
+/* iOS can give the native date input an oversized intrinsic width and a top-aligned value.
+   Keep the native hit target, and center the visible Chinese date independently. */
+.profile-fixed,.date-control{display:grid;place-items:center;position:relative;overflow:hidden;white-space:nowrap}
+.profile-fixed{color:#717682;background:#f0f1f4}
+.date-control:focus-within{box-shadow:0 0 0 2px #ee302459}
+.date-display{line-height:20px;pointer-events:none;font-variant-numeric:tabular-nums}
+.date-control input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;max-width:100%;margin:0;padding:0;border:none;cursor:pointer;font-size:16px}
+.date-control input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.form .fixed-field{color:#747884}
+.form .fixed-field .icon{color:#9297a0}
+.form .fixed-field>span:first-child{font-weight:500}
+.form .fixed-field .belt{opacity:.8}
+@media(max-width:389px){.date-display{font-size:13px}}
 .profile-edit{display:flex;width:100%;justify-content:space-between;margin-top:19px;padding-top:15px;border-top:1px solid var(--line);text-align:left;font-size:14px;font-weight:550}
 .profile-edit small{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-weight:400}
 @media(max-width:560px) and (min-height:820px){
@@ -675,6 +688,7 @@ svg{display:block;flex-shrink:0}
 <script>
 // Shared line icons for the prototype and its device previews.
 const symbols = {
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   orders:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L5 21V4a1 1 0 0 1 1-1ZM9 8h6m-6 4h5"/>',
   ticket:'<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Zm12 0v2m0 4v2m0 4v2"/>',
@@ -1080,7 +1094,7 @@ function scenariosMenu(){
 function membershipSheets(name,key){
   switch(name){
     case 'athleteRecord':return `<div class="rules">
-      ${line('姓名',esc(s.name))}${line('手机号',maskedPhone())}${line('出生日期',s.birth)}${line('性别 / 级别',gender(s.sex)+' · '+belts[s.belt])}${affRows(true)}
+      ${line('姓名',esc(s.name))}${line('手机号',maskedPhone())}${line('出生日期',s.birth)}${line('性别 / 级别',gender()+' · '+belts[s.belt])}${affRows(true)}
       ${line('邮箱',esc(s.email))}${line('会员编号',s.memberId)}
       <p class="help">已完成报名，当前资料已锁定。</p></div>${btn('close','知道了','primary')}`
     case 'story':return `<div class="story ${key==='arena'?'arena':'medal'}"></div>
@@ -1090,7 +1104,7 @@ function membershipSheets(name,key){
     case 'faq':return `<div class="rules">
       <h4>官网已经是会员，还需要缴费吗？</h4><p>登录后绑定官网账号。有效会员可以直接报名，已过期的会员使用原编号续费。资格查询异常时，请先核对记录，避免重复支付。</p>
       <h4>怎么选择所属道馆和战队？</h4><p>在会员资料中输入名称，匹配到已有记录时可直接选择。名录中没有的道馆、战队或主教练可以手动填写。请确认名称无误后保存。</p>
-      <h4>怎么修改本场组别？</h4><p>报名时会带入会员的性别和腰带级别，按比赛年份减出生年份推荐年龄组。点击相应一项调整，返回时保留本场选择。点「恢复推荐」可重新使用档案资料。</p>
+      <h4>怎么修改本场组别？</h4><p>灰色的性别和腰带级别取自会员档案。点「年龄组」可调整本场分组，例如大师组选手可改报成人组。点「恢复推荐」可恢复按出生年份计算的年龄组。</p>
       <h4>会员开通后就算报名成功了吗？</h4><p>还需要选择项目和体重级别、核对费用并支付赛事订单。看到参赛证和报名编号才算报名成功。</p>
       <h4>Gi 和 No-Gi 怎么称重？</h4><p>示例赛事按各自比赛服装称重，请分别核实两个项目的体重上限。</p>
       <h4>什么时候可以看到对阵？</h4><p>预计 5 月 12 日公布。进入「报名」查看最新组别、对手和垫号。</p></div>${btn('close','知道了','primary')}`
@@ -1147,7 +1161,7 @@ function signIn(bind=false){
     if(s.scenario==='new'){
       s.scenario='active'
       const {name,birth,sex,belt,tel,email,aff}=samples()
-      Object.assign(s,{name,birth,sex,belt,tel,email,aff,overrides:{}})
+      Object.assign(s,{name,birth,sex,belt,tel,email,aff,ageOverride:null})
     }
     s.memberPending=false
   }
@@ -1246,16 +1260,15 @@ const eventYear=Number(eventInfo.date.slice(0,4))
 const ageRange=i=>ageGroups[i+1]?ageGroups[i].min+'–'+(ageGroups[i+1].min-1)+' 岁':ageGroups[i].min+' 岁及以上'
 const eventAge=()=>eventYear-Number(s.birth.slice(0,4))
 const recommendedGroup=()=>ageGroups.reduce((match,group,i)=>eventAge()>=group.min?i:match,-1)
-// Only this event's explicit choices override the current member record.
-const defaultEntry=field=>field==='group'?recommendedGroup():s[field]
-const entry=field=>s.overrides[field]??defaultEntry(field)
-const customized=field=>entry(field)!==defaultEntry(field)
-const hasOverrides=()=>Object.keys(s.overrides).some(customized)
-function setEntry(field,value){
-  if(value===defaultEntry(field))delete s.overrides[field]
-  else s.overrides[field]=value
+// Sex and belt always come from the member record. Only age group can be overridden.
+const eventGroup=()=>s.ageOverride??recommendedGroup()
+const entryWeights=()=>s.weights[s.sex]
+const canSetRankAndSex=n=>n!==0&&memberState()==='new'&&!s.paid
+function birthText(iso){
+  if(!iso)return '请选择日期'
+  const [year,month,day]=iso.split('-')
+  return year+'年'+Number(month)+'月'+Number(day)+'日'
 }
-const entryWeights=()=>s.weights[entry('sex')]
 const scenarios={new:'新用户',active:'有效会员',expired:'过期会员'}
 const passFee=99
 const memberState=()=>s.joined?'active':s.scenario
@@ -1266,7 +1279,7 @@ let chapter=0, liveSession=null
 const samples=()=>({
   auth:false,scenario:'new',intent:'enter',joined:false,memberPending:false,passAgree:false,filter:0,poster:0,
   email:'athlete@example.com',memberId:'GC-01826',expiry:'2028.03.31',
-  name:'陈一航',birth:'2001-06-18',aff:demoAffiliation(),affEdited:false,tel:'13800000086',sex:0,belt:1,overrides:{},
+  name:'陈一航',birth:'2001-06-18',aff:demoAffiliation(),affEdited:false,tel:'13800000086',sex:0,belt:1,ageOverride:null,
   selected:['gi'],weights:[{gi:3,nogi:3},{gi:3,nogi:3}],agree:false,
   platform:'wx',published:true,active:'gi',paid:false,pending:false,processing:false
 })
@@ -1282,16 +1295,16 @@ const mainNames=['赛事报名','确认订单','我的报名','官网对阵表',
 const stepNames=['赛事报名','确认支付','报名成功','本组对阵','赛事首页','选手登录','','个人中心','我的订单','赛事详情','报名记录']
 const title=(n,step=false)=>n===6?memberTitle():(step?stepNames:mainNames)[n]
 const boardPages=()=>chapter?[2,s.published?3:10,8,7]:[4,6,0,1]
-const gender=(sex=entry('sex'))=>sex?'女子':'男子'
+const gender=()=>s.sex?'女子':'男子'
 const divisionName=id=>divisions[id].title+' '+divisions[id].cn
 const weight=(id,i=entryWeights()[id])=>{
-  const nums=divisions[id].kg[entry('sex')]
+  const nums=divisions[id].kg[s.sex]
   return (i===nums.length?'+'+nums.at(-1):'-'+nums[i])+' kg'
 }
-const belt=(i=s.belt)=>`<i class="belt" style="--belt:${colors[i]}"></i>${belts[i]}`
+const belt=()=>`<i class="belt" style="--belt:${colors[s.belt]}"></i>${belts[s.belt]}`
 const selectedItems=fn=>s.selected.map(fn).join('')
-const ageLabel=()=>recommendedGroup()<0?'暂无适用组别':ageGroups[entry('group')].name
-const groupName=()=>[gender(),ageLabel(),belts[entry('belt')]].join(' · ')
+const ageLabel=()=>recommendedGroup()<0?'暂无适用组别':ageGroups[eventGroup()].name
+const groupName=()=>[gender(),ageLabel(),belts[s.belt]].join(' · ')
 const active=()=>s.selected.includes(s.active)?s.active:s.selected[0]
 function btn(action,content,cls='',label='',attr=''){
   return `<button type="button" class="${cls}" data-action="${action}" ${label?'aria-label="'+label+'"':''} ${attr}>${content}</button>`
@@ -1336,12 +1349,12 @@ function signup(){
         clothing(id==='gi')+`<strong>${divisions[id].title}</strong> ${divisions[id].cn}<i>${icon('check',11)}</i>`,
         'option','','aria-pressed="'+s.selected.includes(id)+'"')).join('')}</div></div>
       <div class="group-hint"><h3>参赛组别</h3>
-        ${hasOverrides()?'<span>仅本场生效</span>'+btn('restoreGroup',icon('reset',14)+'恢复推荐','restore'):
-          '<span>已按会员资料预填，可修改</span>'}
+        ${s.ageOverride!==null?'<span>仅本场生效</span>'+btn('restoreGroup',icon('reset',14)+'恢复推荐','restore'):
+          '<span>年龄组可调整</span>'}
       </div>
-      <div class="field gender"><span>性别</span><div class="segment">${['男子','女子'].map((name,i)=>btn('sex:'+i,name,'','','aria-pressed="'+(i===entry("sex"))+'"')).join('')}</div></div>
+      <div class="field fixed-field gender"><span>性别</span><strong>${gender()}</strong>${icon('lock',15)}</div>
       ${btn(eligible?'group':'profile','<span>年龄组</span>'+groupInfo+icon('next',16,'muted'),'field age-field'+(eligible?'':' ineligible'))}
-      ${item('belt','腰带级别',belt(entry('belt')))}
+      <div class="field fixed-field rank"><span>腰带级别</span><strong>${belt()}</strong>${icon('lock',15)}</div>
       ${selectedItems(id=>item('weight:'+id,(s.selected.length>1?divisions[id].title+' ':'')+'体重级别',weight(id)))}
     </div>
   </div>${footer(false)}`
@@ -1386,7 +1399,7 @@ function tabs(){
   return s.selected.length===1?'':`<div class="segment tabs">${selectedItems(id=>btn('tab:'+id,divisionName(id),'','','aria-pressed="'+(active()===id)+'"'))}</div>`
 }
 function players(){
-  const all=entry('sex')?['周芷宁','许清','孙可欣','赵书雅']:['林浩然','沈嘉明','吴承泽','徐子恒']
+  const all=s.sex?['周芷宁','许清','孙可欣','赵书雅']:['林浩然','沈嘉明','吴承泽','徐子恒']
   return [s.name,...all.filter(n=>n!==s.name).slice(active()==='gi'?0:1)].slice(0,4).map(esc)
 }
 function matchDetails(){
@@ -1473,7 +1486,7 @@ function closeSheet(){
 }
 const labelText={
   athleteRecord:'选手资料',bind:'绑定官网账号',passTerms:'会员服务协议',passCashier:'模拟会员支付',passSuccess:'会员中心',
-  scenario:'模拟账号状态',story:'赛事看点',faq:'常见问题',profile:'选手资料',directory:'道馆与战队',group:'年龄组',belt:'腰带级别',weight:'体重级别',
+  scenario:'模拟账号状态',story:'赛事看点',faq:'常见问题',profile:'选手资料',directory:'道馆与战队',group:'年龄组',weight:'体重级别',
   terms:'参赛须知及免责声明',settings:'演示设置',event:'赛事规程',cashier:'模拟支付',
   mine:'我的报名',exit:'退出预览',platform:'预览环境'
 }
@@ -1484,34 +1497,44 @@ function platformRows(){
   return ['wx','ali'].map(id=>chooseRow('setPlatform:'+id,provider(id,21)+(id==='wx'?'微信小程序':'支付宝小程序'),s.platform===id)).join('')
 }
 function picker(name,key){
-  const opts={group:ageGroups,belt:belts,weight:[...divisions[key||'gi'].kg[entry('sex')],'open']}[name]
-  const current=name==='weight'?entryWeights()[key]:entry(name)
-  const help=name==='group'
-    ?`本场按比赛年份减去出生年份计算。${eventYear} − ${s.birth.slice(0,4)} = ${eventAge()} 岁。可以手动改组，仅对本场生效。`
-    :name==='belt'?'默认使用会员腰带级别。本场调整不会修改会员资料。'
-    :divisionName(key)+' · '+gender()+'，按该项目的称重上限选择'
-  return '<p class="help">'+help+'</p>'+opts.map((v,i)=>{
-    if(name==='group')v=v.name+'（'+ageRange(i)+'）'
-    if(name==='belt')v=belt(i)
-    if(name==='weight')v=weight(key,i)+(i===opts.length-1?'（以上）':'（含）')
-    if(name!=='weight'&&i===defaultEntry(name))v+='<small class="recommended">'+(name==='group'?'推荐':'会员档案')+'</small>'
-    return chooseRow('select:'+i,v,i===current)
-  }).join('')
+  if(name==='group'){
+    const info=`按比赛年份减去出生年份计算，${eventYear} − ${s.birth.slice(0,4)} = ${eventAge()} 岁。改报年龄组仅对本场生效。`
+    return '<p class="help">'+info+'</p>'+ageGroups.map((group,i)=>{
+      const tag=i===recommendedGroup()?'<small class="recommended">推荐</small>':''
+      return chooseRow('select:'+i,group.name+'（'+ageRange(i)+'）'+tag,i===eventGroup())
+    }).join('')
+  }
+  const limits=divisions[key].kg[s.sex]
+  return '<p class="help">'+divisionName(key)+' · '+gender()+'，按该项目的称重上限选择</p>'+
+    [...limits,'open'].map((v,i)=>chooseRow('select:'+i,weight(key,i)+(i===limits.length?'（以上）':'（含）'),i===entryWeights()[key])).join('')
+}
+function profileFields(n){
+  const editable=canSetRankAndSex(n)
+  function field(label,key,options){
+    const value=editable?`<select name="${key}">${options.map((v,i)=>'<option value="'+i+'" '+(i===s[key]?'selected':'')+'>'+v+'</option>').join('')}</select>`:
+      `<span class="profile-fixed">${options[s[key]]}</span>`
+    return `<label>${label}${value}</label>`
+  }
+  return `<div class="profile-row">
+    ${field('性别','sex',['男','女'])}
+    ${field('腰带级别','belt',belts)}
+    <label>出生日期<span class="date-control">
+      <span class="date-display" aria-hidden="true">${birthText(s.birth)}</span>
+      <input type="date" name="birth" value="${esc(s.birth)}" min="1900-01-01" max="2027-04-01">
+    </span></label></div>`
 }
 function sheetContents(name,key,n){
   switch(name){
     case 'directory':return directory(key)
     case 'profile': return `<form id="athlete" novalidate>
-      <p class="help">${n===0?'此处修改会员档案。只想调整本场组别，请返回报名页修改。':'示例档案，请使用虚构资料体验。'}</p>
+      <p class="help">${canSetRankAndSex(n)?'示例档案，请使用虚构资料体验。':'性别和腰带以会员登记为准，年龄组可调整。'}</p>
       <label>姓名<input name="athleteName" value="${esc(s.name)}" maxlength="16" placeholder="参赛者姓名" autocomplete="off"></label>
       <label>手机号<input name="mobile" type="tel" inputmode="numeric" value="${esc(s.tel)}" maxlength="11" autocomplete="off"></label>
       <label>官网邮箱<input name="email" inputmode="email" value="${esc(s.email)}" maxlength="65" placeholder="邮箱" autocomplete="off"></label>
-      <div class="profile-row"><label>性别<select name="sex">${['男','女'].map((v,i)=>'<option value="'+i+'" '+(i===s.sex?'selected':'')+'>'+v+'</option>').join('')}</select></label>
-      <label>腰带级别<select name="belt">${belts.map((v,i)=>'<option value="'+i+'" '+(i===s.belt?'selected':'')+'>'+v+'</option>').join('')}</select></label>
-      <label>出生日期<input name="birth" type="date" value="${esc(s.birth)}" min="1900-01-01" max="2027-04-01"></label></div>
+      ${profileFields(n)}
       ${n!==6?'<button type="submit" class="profile-edit" name="editAff"><span>道馆与战队<small>'+affInfo().map(v=>esc(v?.name||'待选择')).join(' · ')+'</small></span>'+icon('next',17)+'</button>':''}
       <div class="error" role="alert"></div><button type="submit" class="primary">保存选手资料</button></form>`
-    case 'weight': case 'belt': case 'group': return picker(name,key)
+    case 'weight': case 'group': return picker(name,key)
     case 'terms':return `<div class="rules"><p class="help">示例条款，仅用于体验报名流程。</p>
       <h4>报名与分组</h4><p>请核实个人资料和所选组别。Gi 与 No-Gi 项目分别称重，选手应按赛事规程选择体重级别。</p>
       <h4>参赛及变更</h4><p>对阵公布后，请在「我的报名」确认场次。组别调整、退费和签到安排以主办方正式规程为准。</p>
@@ -1519,7 +1542,7 @@ function sheetContents(name,key,n){
       <h4>个人信息</h4><p>本原型只在当前页面使用示例资料，不会向服务器提交。</p></div>${btn('accept','同意并返回','primary')}`
     case 'event':return `<div class="rules"><h3>${eventInfo.title}</h3>
       <p>2027 年 5 月 16 日 · 上海静安体育中心<br>报名截止至 5 月 9 日 23:59</p>
-      <h4>组别与称重</h4><p>性别和腰带取自会员资料，年龄组按比赛年份减出生年份推荐。本场可手动调整组别。Gi 穿道服称重，No-Gi 穿比赛服称重。双项需分别选择体重级别。</p>
+      <h4>组别与称重</h4><p>性别和腰带取自会员资料，年龄组按比赛年份减出生年份推荐。大师组选手可改报成人组。Gi 穿道服称重，No-Gi 穿比赛服称重。双项需分别选择体重级别。</p>
       <h4>报名费用</h4><p>单项 ¥${fee}，双项合计 ¥${fee*2-comboDiscount}，已含 ¥${comboDiscount} 双项优惠。</p>
       <h4>对阵公布</h4><p>预计 5 月 12 日公布。请到「我的报名」查看最新安排和官网完整对阵表。</p>
       <p class="help">赛事、规程和费用均为示例。</p></div>${n===4?btn('enter',s.paid?'查看我的报名':s.pending?'继续支付':'立即报名','primary'):btn('close','知道了','primary')}`
@@ -1625,22 +1648,15 @@ function handle(action,n){
         el.scrollTo({top:el.scrollHeight,behavior:'smooth'})
       }
       break
-    case 'sex':
-      if(entry('sex')===+key)return
-      setEntry('sex',+key)
+    case 'restoreGroup':
+      s.ageOverride=null
       change()
-      popup('本场性别已更新，请核对体重级别')
+      popup('已恢复推荐年龄组')
       break
-    case 'restoreGroup':{
-      const switched=customized('sex')
-      s.overrides={}
-      change()
-      popup(switched?'已恢复推荐组别，请核对体重级别':'已恢复会员资料和推荐年龄组')
-      break
-    }
     case 'select':
-      if(overlay.name==='weight')entryWeights()[overlay.key]=+key
-      else setEntry(overlay.name,+key)
+      if(overlay?.name==='weight')entryWeights()[overlay.key]=+key
+      else if(overlay?.name==='group'&&ageGroups[+key])s.ageOverride=+key===recommendedGroup()?null:+key
+      else return
       closeSheet()
       change()
       break
@@ -1685,6 +1701,11 @@ async function copyId(){
     popup('已选中报名编号，可手动复制')
   }
 }
+function syncBirthText(e){
+  if(e.target.matches('.date-control input'))e.target.previousElementSibling.textContent=birthText(e.target.value)
+}
+document.addEventListener('input',syncBirthText)
+document.addEventListener('change',syncBirthText)
 document.addEventListener('submit',e=>{
   e.preventDefault()
   const form=e.target, fd=new FormData(form)
@@ -1697,12 +1718,13 @@ document.addEventListener('submit',e=>{
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return error.textContent='请填写正确的邮箱'
   const birth=fd.get('birth')
   if(!birth||birth<'1900-01-01'||birth>'2027-04-01')return error.textContent='请核对出生日期'
-  const sex=+fd.get('sex'), belt=+fd.get('belt')
-  Object.assign(s,{name,tel,email,birth,sex,belt,passAgree:false})
-  for(const field of Object.keys(s.overrides)){
-    if(!customized(field))delete s.overrides[field]
-  }
   const n=overlay.n
+  if(canSetRankAndSex(n)){
+    s.sex=Number(fd.get('sex'))
+    s.belt=Number(fd.get('belt'))
+  }
+  Object.assign(s,{name,tel,email,birth,passAgree:false})
+  if(s.ageOverride===recommendedGroup()||recommendedGroup()<0)s.ageOverride=null
   closeSheet()
   change()
   if(e.submitter?.name==='editAff')openAff(n)
